@@ -1,6 +1,6 @@
 # Prioritized engineering backlog
 
-T001 is complete with local tests; all other tasks below are unfinished. Pick the first achievable task with satisfied dependencies; one task should fit a reviewed PR. Record completion only with tests/evidence and a dated report. `base` means the existing vertical slice. `review` means a human-driven change to protected automation/dependency paths. Kafka remains last, after core stability.
+T001, T027 and T069 are complete with recorded evidence; the remaining 72 tasks are unfinished. Pick the first achievable task with satisfied dependencies; one task should fit a reviewed PR. Record completion only with tests/evidence and a dated report. `base` means the existing vertical slice. `review` means a human-driven change to protected automation/dependency paths. Kafka remains last, after core stability.
 
 | ID | Category | Small task and acceptance criterion | Depends on |
 |---|---|---|---|
@@ -30,7 +30,7 @@ T001 is complete with local tests; all other tasks below are unfinished. Pick th
 | T024 | Security | Add request audit IDs without recording keys or payloads | base |
 | T025 | Security | Add HTTPS ingress values and trusted-proxy documentation to Helm | base |
 | T026 | Security | Add namespace ingress/egress NetworkPolicy templates and render tests | T025 |
-| T027 | CI/CD | Pin all GitHub actions to reviewed immutable SHAs | review |
+| T027 DONE | CI/CD | Pin all GitHub actions to reviewed immutable SHAs | review |
 | T028 | CI/CD | Pin tested container image digests and validate architecture availability | review |
 | T029 | CI/CD | Add CodeQL scanning and verify first scan artifacts | review |
 | T030 | CI/CD | Add container vulnerability scan and an explicit exception policy | review |
@@ -72,7 +72,7 @@ T001 is complete with local tests; all other tasks below are unfinished. Pick th
 | T066 | Refactoring | Separate quality rule registry from normalization without changing outputs | base |
 | T067 | Refactoring | Extract relational repository interfaces and preserve transaction tests | base |
 | T068 | Refactoring | Package runbooks/dashboard as installed resources and test wheel deployment | review |
-| T069 | Automation | Test rejection of symlinks, sensitive files and docs-only agent patches | review |
+| T069 DONE | Automation | Test rejection of symlinks, sensitive files and docs-only agent patches | review |
 | T070 | Automation | Add no-progress alerting and durable blocked-task reports without fake commits | review |
 | T071 | Automation | Configure and test a no-additional-API-cost desktop schedule if supported | authenticated native scheduler |
 | T072 | Automation | Run paid daily agent acceptance test only after explicit spending approval | owner approval |
