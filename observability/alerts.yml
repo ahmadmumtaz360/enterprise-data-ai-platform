@@ -1,0 +1,12 @@
+groups:
+  - name: platform
+    rules:
+      - alert: PlatformDown
+        expr: up{job="platform"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: "Platform API cannot be scraped"}
+      - alert: PipelineFailed
+        expr: increase(platform_pipeline_runs_total{status="failed"}[15m]) > 0
+        labels: {severity: warning}
+        annotations: {summary: "Pipeline failure recorded; inspect runs and replay after recovery"}

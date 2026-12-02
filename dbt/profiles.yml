@@ -1,0 +1,12 @@
+enterprise:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: "{{ env_var('DBT_HOST', 'localhost') }}"
+      port: 5432
+      user: platform
+      password: "{{ env_var('POSTGRES_PASSWORD') }}"
+      dbname: platform
+      schema: analytics
+      threads: 2

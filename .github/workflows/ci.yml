@@ -1,0 +1,65 @@
+name: CI
+on:
+  push:
+    branches: [main, 'dev/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with: {version: '0.13.12', python-version: '3.12', enable-cache: true}
+      - run: uv sync --frozen
+      - run: uv run --frozen ruff check .
+      - run: uv run --frozen ruff format --check .
+      - run: uv run --frozen pytest --cov=platform_app --cov-report=term-missing
+      - run: uv run --frozen bandit -q -r src -ll
+      - run: uv export --frozen --no-dev --no-emit-project --format requirements-txt --output-file /tmp/requirements.txt && uv run --frozen pip-audit -r /tmp/requirements.txt --disable-pip --no-deps
+      - run: uv run --frozen python scripts/validate_config.py
+  postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17.7
+        env: {POSTGRES_USER: platform, POSTGRES_PASSWORD: ci-ephemeral-only, POSTGRES_DB: platform}
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U platform" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      TEST_POSTGRES_URL: postgresql+psycopg://platform:ci-ephemeral-only@localhost:5432/platform
+      POSTGRES_PASSWORD: ci-ephemeral-only
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with: {version: '0.13.12', python-version: '3.12'}
+      - run: uv sync --frozen --extra dbt
+      - run: uv run --frozen pytest tests/test_postgres.py
+      - run: uv run --frozen dbt build --project-dir dbt --profiles-dir dbt
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - run: docker build --target app -t platform:test .
+      - run: docker run --rm platform:test platformctl ingest-file data/orders.csv
+      - run: docker run --rm -d --name platform-test -p 127.0.0.1:8000:8000 -e API_KEY=ci-ephemeral-only platform:test
+      - run: |
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/health; then exit 0; fi
+            sleep 2
+          done
+          docker logs platform-test
+          exit 1
+      - run: docker stop platform-test
+        if: always()

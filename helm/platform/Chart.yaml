@@ -1,0 +1,6 @@
+apiVersion: v2
+name: enterprise-data-platform
+description: Single-replica API with external PostgreSQL and persistent local vector storage
+type: application
+version: 0.1.0
+appVersion: 0.1.0

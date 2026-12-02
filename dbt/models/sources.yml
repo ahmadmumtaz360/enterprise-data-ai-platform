@@ -1,0 +1,13 @@
+version: 2
+sources:
+  - name: platform
+    schema: public
+    tables:
+      - name: silver_orders
+models:
+  - name: country_revenue
+    columns:
+      - name: country
+        data_tests: [unique, not_null]
+      - name: revenue_cents
+        data_tests: [not_null]

@@ -1,0 +1,5 @@
+subscription_id      = "REPLACE_WITH_AZURE_SUBSCRIPTION_ID"
+storage_account_name = "replacewithuniquelakename"
+budget_email         = "replace@example.com"
+budget_start_date    = "2026-12-01T00:00:00Z"
+budget_usd           = 5

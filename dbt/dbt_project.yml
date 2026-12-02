@@ -1,0 +1,8 @@
+name: enterprise_analytics
+version: 1.0.0
+config-version: 2
+profile: enterprise
+model-paths: [models]
+models:
+  enterprise_analytics:
+    +materialized: view

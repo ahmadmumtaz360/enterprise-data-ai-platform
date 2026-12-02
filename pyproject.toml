@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "enterprise-data-ai-platform"
+version = "0.1.0"
+description = "Local-first data quality, medallion analytics, and grounded AI assistance"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "fastapi>=0.115,<1", "uvicorn>=0.34,<1", "sqlalchemy>=2.0.38,<3",
+  "httpx>=0.28,<1", "tenacity>=9,<10", "prometheus-client>=0.21,<1",
+  "opentelemetry-api>=1.30,<2", "opentelemetry-sdk>=1.30,<2",
+  "opentelemetry-exporter-otlp-proto-http>=1.30,<2", "qdrant-client>=1.13,<2",
+  "psycopg[binary]>=3.2,<4", "deltalake>=1,<2", "pyarrow>=19,<24"
+]
+
+[project.optional-dependencies]
+ml = ["mlflow>=3,<4", "scikit-learn>=1.6,<2"]
+spark = ["pyspark>=4.0,<4.1", "delta-spark>=4.0,<4.1"]
+dbt = ["dbt-postgres>=1.9,<2"]
+
+[dependency-groups]
+dev = ["pytest>=8.3,<10", "pytest-cov>=6,<8", "ruff>=0.11,<1", "pip-audit>=2.8,<3", "bandit>=1.8,<2", "pyyaml>=6,<7"]
+
+[project.scripts]
+platformctl = "platform_app.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/platform_app"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: requires external services"]

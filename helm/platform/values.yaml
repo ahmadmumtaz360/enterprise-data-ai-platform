@@ -1,0 +1,9 @@
+image:
+  repository: ghcr.io/ahmadmumtaz360/enterprise-data-ai-platform
+  tag: ""
+existingSecret: platform-secrets
+storage:
+  size: 5Gi
+resources:
+  requests: {cpu: 100m, memory: 256Mi}
+  limits: {cpu: "1", memory: 1Gi}
