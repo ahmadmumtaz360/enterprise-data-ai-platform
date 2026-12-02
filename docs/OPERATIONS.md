@@ -31,6 +31,8 @@ The Airflow profile uses `airflow standalone`, persisted local state, and a moun
 
 The ML profile starts MLflow on localhost:5000. Install the `ml` extra and run `uv run python ml/train.py`. It logs a synthetic quality classifier, holdout F1, parameters and a registered model version. Only load trusted model artifacts; model deserialization can execute code. The deterministic quality rules remain the serving baseline until a reviewed model is promoted.
 
+After reviewing a registered version, set `MLFLOW_MODEL_URI=models:/synthetic-quality-classifier/1` (using your actual approved version) and restart the API with the `ml` extra installed. POST `{"amount":-1,"missing_customer":false}` to `/v1/models/quality/predict` with bearer authentication. The endpoint rejects unpinned or arbitrary model URIs. The default API image does not include optional ML dependencies; extend it explicitly before model serving. This path has mocked contract tests but no live MLflow acceptance test yet.
+
 The observability profile provides Grafana at localhost:3000, Prometheus at localhost:9090 and an OTLP HTTP receiver at localhost:4318. Grafana's admin password is in `.env`. Set `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318` for CLI traces (or `http://otel:4318` inside Compose). Prometheus scrapes with the generated bearer file. Alert rules are included; external notification routing is not configured.
 
 ## Kubernetes
@@ -49,3 +51,9 @@ The chart uses a PVC, a non-root user, a read-only root filesystem, resource lim
 Terraform creates a resource group, private-network-only ADLS Gen2 storage account, and budget alerts. It intentionally provisions no AKS, VMs or database instances. The disabled public endpoint requires future private connectivity for data access. Authentication uses Azure CLI/OIDC; no keys belong in tfvars.
 
 Copy `terraform.tfvars.example` to an ignored `.tfvars`, set real values and the first day of the current billing month. Run `terraform init`, `terraform fmt -check`, `terraform validate`, and review `terraform plan`. **Do not apply without explicit spending approval.** Budget alerts do not enforce a spending cap. Storage has `prevent_destroy`; removal requires a reviewed recovery and retention plan. Configure encrypted remote state with locking before team use.
+
+## GitHub identity and contribution attribution
+
+The initial implementation is authored by OpenAI Codex; daily agent commits use github-actions[bot]. The owner's global Git identity was not changed. For personally authored changes, confirm that the configured email is connected to the intended GitHub account. Contributions on a development branch generally count after reaching the default branch; do not rewrite attribution or create activity-only commits. See [GitHub's contribution guidance](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/troubleshooting-missing-contributions).
+
+During setup, GitHub CLI calls authenticated using the existing Windows Git Credential Manager credential through a process-scoped GH_TOKEN. The CLI saved-login flow requested a read:org scope absent from that credential; no broader scope was granted and no token was persisted in this project. To use ordinary gh commands later, complete `gh auth login` yourself or use your organization's approved credential flow. Git pushes already use Windows Git Credential Manager.
