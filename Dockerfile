@@ -1,5 +1,5 @@
 FROM ghcr.io/astral-sh/uv:0.13.12 AS uv
-FROM python:3.12-slim AS app
+FROM python:3.13-slim AS app
 COPY --from=uv /uv /usr/local/bin/uv
 WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
