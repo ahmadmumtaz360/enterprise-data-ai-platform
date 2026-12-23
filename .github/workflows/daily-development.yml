@@ -49,7 +49,7 @@ jobs:
       - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
         with: {version: '0.13.12', python-version: '3.12'}
       - run: uv sync --frozen
-      - uses: openai/codex-action@306c6a196a99dcc6582530c396a19d2672d5e9ec # v1
+      - uses: openai/codex-action@72a8252ca7bc8723ad872daa57b92783c378dc11 # v1
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
           model: ${{ vars.CODEX_MODEL }}
